@@ -1,0 +1,105 @@
+name: EigeneNpcs resource pack
+on:
+  push:
+    paths:
+      - .github/workflows/eigene-npcs-emotes.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish the verified pack
+        shell: bash
+        run: |
+          base64 -d > EigeneNpcs-Emotes.zip <<'PACK'
+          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
+          woKBkaRER5IyFoWzVJeVy++7+X2SIyHDxKU0iQNdUQrfzT0p7CoHsRLpQpz/EVhqsxKxc86T+Qgh
+          lbn91EqWWl5kwE1I+g3wE1r2m5BsQabv8THWFvYDUEsDBBQAAAAIAKJii13U22WxOwAAAEMAAAAh
+          AAAAYXNzZXRzL2VpZ2VuZW5wY3MvaXRlbXMvYm9keS5qc29uq1bKzU9JzVGyqlYqqSxIVbJSys3M
+          S00uSkwrsYLI6MBUKKVmpqfmpeYVJBdbZZak5uon5adUKtXWAgBQSwMEFAAAAAgAomKLXYXpmD23
+          AAAAyAEAACwAAABhc3NldHMvZWlnZW5lbnBjcy9tb2RlbHMvaXRlbS9yaWdodF9hcm0uanNvbn2O
+          zQ6CMBCE32W9VuXXEF7FcCC4YCO0pC2iIX13FxoCHsqhu81kvp2ZwODHDAo15BPoFxeQA/IGBYq+
+          0jkKw833qngDDPpSGV616LVYBthiRwqdu09QK9nR53YJ2DlhtAoGRpISBiRlbF4k1WXl8od+me/Z
+          EZIjoRdGNFKHuqoUf1qaUtxDjmJjopWJjxgstdmYwFnZEpj5GCGVef6XS9dyXmjEfVC0MvERo+Ww
+          D4pXKPFD1hb2B1BLAwQUAAAACACiYotdcVgsNkAAAABIAAAAJgAAAGFzc2V0cy9laWdlbmVucGNz
+          L2l0ZW1zL3JpZ2h0X2FybS5qc29uq1bKzU9JzVGyqlYqqSxIVbJSys3MS00uSkwrsYLI6MBUKKVm
+          pqfmpeYVJBdbZZak5uoXZaZnlMQnFuUq1dYCAFBLAwQUAAAACACiYotdox0ZPboAAADQAQAAKwAA
+          AGFzc2V0cy9laWdlbmVucGNzL21vZGVscy9pdGVtL2xlZnRfYXJtLmpzb259j80OgjAQhN9lvdaf
+          iiHIqxgOBBdshJa0RTSk7+5SSIOHetltJvN1Ziew+LaDRgP5BOYpJOSAokGJsq9MjtIK+zlq0QCD
+          vtRWVC1GLY4BttiRQt/dJqi16uiRHk5sf2G0CgZWkcJPJGVsXiTVZbXkD72fL3JcycDP85itPFnY
+          pSvl73xVyrurUQZo8XqK/6WwNDZQ2WplPjONMVJp+/jtl4R+UWrETVK4Ze0XpYwaNlnhmPW2COZc
+          4b5QSwMEFAAAAAgAomKLXdPivmA/AAAARwAAACUAAABhc3NldHMvZWlnZW5lbnBjcy9pdGVtcy9s
+          ZWZ0X2FybS5qc29uq1bKzU9JzVGyqlYqqSxIVbJSys3MS00uSkwrsYLI6MBUKKVmpqfmpeYVJBdb
+          ZZak5urnpKaVxCcW5SrV1gIAUEsDBBQAAAAIAKJii12lgm89uAAAALwBAAAsAAAAYXNzZXRzL2Vp
+          Z2VuZW5wY3MvbW9kZWxzL2l0ZW0vcmlnaHRfbGVnLmpzb259j8EOgjAQRP9lvVZFBGP4FcOB4IKN
+          0JK2iIb0313ahuChHrZtJvM6szMYfJtRoYZiBv3kAgpA3qJAMdS6QGG4+RwVb4HBUCnD6w6jFssA
+          O+xJoe9uMzRK9vS4HBK2zxhdJQMjSTklJF3ZcpHUVLXPHwd3vhYHGTKalCb3oC9K4TvXk8LuchIr
+          kQbi/I/ASpuVSLyTLVnXGCGkMo+fWnmoFUUm3ISEBVytKKHluAkJG7htIoi1pf0CUEsDBBQAAAAI
+          AKJii11Z4M83QAAAAEgAAAAmAAAAYXNzZXRzL2VpZ2VuZW5wY3MvaXRlbXMvcmlnaHRfbGVnLmpz
+          b26rVsrNT0nNUbKqViqpLEhVslLKzcxLTS5KTCuxgsjowFQopWamp+al5hUkF1tllqTm6hdlpmeU
+          xOekpivV1gIAUEsDBBQAAAAIAKJii13+4HRauQAAAMgBAAArAAAAYXNzZXRzL2VpZ2VuZW5wY3Mv
+          bW9kZWxzL2l0ZW0vbGVmdF9sZWcuanNvbn2PwQ6CMBBE/2W9VgVBNPyK4UBwwUZoSVtEQ/rvLtQS
+          PMBlt5nM68wOYPBtOoUa0gH0kwtIAXmFAkVb6BSF4eZzVLwCBm2uDC9qXLVYBlhjQwp9dxugVLKh
+          R3II2D5mtDIGRpISBiRd2bhIKvPC5XftNF/kOJMhPNEY4TByqKtK8bupKcXdZS9mJvHMZZPBXJuZ
+          iX9WNgUma4yQyjz+y0W+3CrU4yLI3+HKrTJadosgfwi7bkDWZvYLUEsDBBQAAAAIAKJii137Wl1h
+          PwAAAEcAAAAlAAAAYXNzZXRzL2VpZ2VuZW5wY3MvaXRlbXMvbGVmdF9sZWcuanNvbqtWys1PSc1R
+          sqpWKqksSFWyUsrNzEtNLkpMK7GCyOjAVCilZqan5qXmFSQXW2WWpObq56SmlcTnpKYr1dYCAFBL
+          AQIUAxQAAAAIAKJii13RohZpXwAAAGwAAAALAAAAAAAAAAAAAACAAQAAAABwYWNrLm1jbWV0YVBL
+          AQIUAxQAAAAIAKJii10gmhA7VQMAAFADAAApAAAAAAAAAAAAAACAAYgAAABhc3NldHMvZWlnZW5l
+          bnBjcy90ZXh0dXJlcy9lbnRpdHkvcmlnLnBuZ1BLAQIUAxQAAAAIAKJii10IQkYKswAAALwBAAAn
+          AAAAAAAAAAAAAACAASQEAABhc3NldHMvZWlnZW5lbnBjcy9tb2RlbHMvaXRlbS9oZWFkLmpzb25Q
+          SwECFAMUAAAACACiYotdzqcd3jsAAABDAAAAIQAAAAAAAAAAAAAAgAEcBQAAYXNzZXRzL2VpZ2Vu
+          ZW5wY3MvaXRlbXMvaGVhZC5qc29uUEsBAhQDFAAAAAgAomKLXV+oM5i4AAAAvQEAACcAAAAAAAAA
+          AAAAAIABlgUAAGFzc2V0cy9laWdlbmVucGNzL21vZGVscy9pdGVtL2JvZHkuanNvblBLAQIUAxQA
+          AAAIAKJii13U22WxOwAAAEMAAAAhAAAAAAAAAAAAAACAAZMGAABhc3NldHMvZWlnZW5lbnBjcy9p
+          dGVtcy9ib2R5Lmpzb25QSwECFAMUAAAACACiYotdhemYPbcAAADIAQAALAAAAAAAAAAAAAAAgAEN
+          BwAAYXNzZXRzL2VpZ2VuZW5wY3MvbW9kZWxzL2l0ZW0vcmlnaHRfYXJtLmpzb25QSwECFAMUAAAA
+          CACiYotdcVgsNkAAAABIAAAAJgAAAAAAAAAAAAAAgAEOCAAAYXNzZXRzL2VpZ2VuZW5wY3MvaXRl
+          bXMvcmlnaHRfYXJtLmpzb25QSwECFAMUAAAACACiYotdox0ZPboAAADQAQAAKwAAAAAAAAAAAAAA
+          gAGSCAAAYXNzZXRzL2VpZ2VuZW5wY3MvbW9kZWxzL2l0ZW0vbGVmdF9hcm0uanNvblBLAQIUAxQA
+          AAAIAKJii13T4r5gPwAAAEcAAAAlAAAAAAAAAAAAAACAAZUJAABhc3NldHMvZWlnZW5lbnBjcy9p
+          dGVtcy9sZWZ0X2FybS5qc29uUEsBAhQDFAAAAAgAomKLXaWCbz24AAAAvAEAACwAAAAAAAAAAAAA
+          AIABFwoAAGFzc2V0cy9laWdlbmVucGNzL21vZGVscy9pdGVtL3JpZ2h0X2xlZy5qc29uUEsBAhQD
+          FAAAAAgAomKLXVngzzdAAAAASAAAACYAAAAAAAAAAAAAAIABGQsAAGFzc2V0cy9laWdlbmVucGNz
+          L2l0ZW1zL3JpZ2h0X2xlZy5qc29uUEsBAhQDFAAAAAgAomKLXf7gdFq5AAAAyAEAACsAAAAAAAAA
+          AAAAAIABnQsAAGFzc2V0cy9laWdlbmVucGNzL21vZGVscy9pdGVtL2xlZnRfbGVnLmpzb25QSwEC
+          FAMUAAAACACiYotd+1pdYT8AAABHAAAAJQAAAAAAAAAAAAAAgAGfDAAAYXNzZXRzL2VpZ2VuZW5w
+          Y3MvaXRlbXMvbGVmdF9sZWcuanNvblBLBQYAAAAADgAOAIwEAAAhDQAAAAA=
+          PACK
+          printf '%s\n' 'b70e1e2c416671c341fe53285bf75feb7ac5eb6a  EigeneNpcs-Emotes.zip' | sha1sum -c
+          if gh release view eigenenpcs-emotes-v1.8.0 >/dev/null 2>&1; then
+            exit 0
+          fi
+          gh release create eigenenpcs-emotes-v1.8.0 EigeneNpcs-Emotes.zip --target "$GITHUB_SHA" --title "EigeneNpcs Emotes 1.8.0" --notes "Optional Java 26.4 resource pack for NPC gestures." --latest=false

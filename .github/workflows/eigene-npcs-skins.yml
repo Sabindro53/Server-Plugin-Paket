@@ -1,0 +1,136 @@
+name: EigeneNpcs Java skins
+on:
+  push:
+    paths:
+      - .github/workflows/eigene-npcs-skins.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Build and publish the skin pack
+        shell: bash
+        run: |
+          python -m pip install Pillow
+          cat > build-emote-pack.py <<'PYTHON'
+          #!/usr/bin/env python3
+          """Build a Java 26.4 NPC pack for the supplied Minecraft Java profiles."""
+          import base64
+          import io
+          import json
+          import re
+          import sys
+          import urllib.request
+          from zipfile import ZIP_DEFLATED, ZipFile
+          
+          from PIL import Image, ImageOps
+          
+          PARTS = {
+              # Base UV, overlay UV, width, height, depth.
+              "head": ((0, 0), (32, 0), 8, 8, 8),
+              "body": ((16, 16), (16, 32), 8, 12, 4),
+              "right_arm": ((40, 16), (40, 32), 4, 12, 4),
+              "left_arm": ((32, 48), (48, 48), 4, 12, 4),
+              "right_leg": ((0, 16), (0, 32), 4, 12, 4),
+              "left_leg": ((16, 48), (0, 48), 4, 12, 4),
+          }
+          
+          def fetch(url):
+              request = urllib.request.Request(url, headers={"User-Agent": "EigeneNpcsResourcePack/1.9"})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  return response.read(1024 * 1024)
+          
+          def skin_for(name):
+              profile = json.loads(fetch(f"https://api.mojang.com/users/profiles/minecraft/{name}"))
+              session = json.loads(fetch(f"https://sessionserver.mojang.com/session/minecraft/profile/{profile['id']}"))
+              value = next(prop["value"] for prop in session["properties"] if prop["name"] == "textures")
+              texture = json.loads(base64.b64decode(value))["textures"]["SKIN"]
+              texture_url = texture["url"].replace("http://", "https://", 1)
+              if not re.fullmatch(r"https://textures\.minecraft\.net/texture/[a-f0-9]+", texture_url):
+                  raise ValueError(f"Unexpected texture URL for {name}")
+              image = Image.open(io.BytesIO(fetch(texture_url))).convert("RGBA")
+              slim = texture.get("metadata", {}).get("model") == "slim"
+              if image.size == (64, 32):
+                  expanded = Image.new("RGBA", (64, 64))
+                  expanded.paste(image, (0, 0))
+                  for source_x, target_x, target_y in ((0, 16, 48), (40, 32, 48)):
+                      # Swap the inner/outer faces and mirror each face of the old right limb.
+                      for src, dst, width in ((4, 4, 4), (8, 8, 4)):
+                          expanded.paste(ImageOps.mirror(image.crop((source_x + src, 16, source_x + src + width, 20))),
+                                         (target_x + dst, target_y))
+                      for src, dst in ((0, 8), (4, 4), (8, 0), (12, 12)):
+                          expanded.paste(ImageOps.mirror(image.crop((source_x + src, 20, source_x + src + 4, 32))),
+                                         (target_x + dst, target_y + 4))
+                  image = expanded
+              if image.size != (64, 64):
+                  raise ValueError(f"Unexpected skin dimensions for {name}: {image.size}")
+              result = io.BytesIO()
+              image.save(result, format="PNG")
+              return result.getvalue(), slim
+          
+          def part_model(skin, part, slim):
+              base, overlay, width, height, depth = PARTS[part]
+              if slim and part.endswith("_arm"):
+                  width = 3
+              top = 16 if part == "head" else 8
+          
+              def element(origin, inflate):
+                  u, v = origin
+          
+                  def face(x, y, w, h):
+                      return {"uv": [n / 4 for n in (x, y, x + w, y + h)], "texture": "#skin"}
+          
+                  return {
+                      "from": [8 - width / 2 - inflate, top - height - inflate, 8 - depth / 2 - inflate],
+                      "to": [8 + width / 2 + inflate, top + inflate, 8 + depth / 2 + inflate],
+                      "faces": {
+                          "up": face(u + depth, v, width, depth),
+                          "down": face(u + depth + width, v, width, depth),
+                          "east": face(u, v + depth, depth, height),
+                          "north": face(u + depth, v + depth, width, height),
+                          "west": face(u + depth + width, v + depth, depth, height),
+                          "south": face(u + 2 * depth + width, v + depth, width, height),
+                      },
+                  }
+          
+              atlas_sprite = f"eigenenpcs:item/npc_skins/{skin}"
+              return {"textures": {"skin": atlas_sprite, "particle": atlas_sprite},
+                      "elements": [element(base, 0), element(overlay, .5 if part == "head" else .25)]}
+          
+          def build(destination, names):
+              with ZipFile(destination, "w", compression=ZIP_DEFLATED) as output:
+                  def write_json(path, value):
+                      output.writestr(path, json.dumps(value, separators=(",", ":")))
+          
+                  write_json("pack.mcmeta", {"pack": {"description": "EigeneNpcs – animierte Java-Skins",
+                                                       "min_format": [104, 0], "max_format": [104, 0]}})
+                  for name in names:
+                      if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", name):
+                          raise ValueError(f"Invalid Java profile name: {name}")
+                      texture, slim = skin_for(name)
+                      skin = name.lower()
+                      output.writestr(f"assets/eigenenpcs/textures/item/npc_skins/{skin}.png", texture)
+                      for part in PARTS:
+                          model = f"item/npc_skins/{skin}/{part}"
+                          write_json(f"assets/eigenenpcs/models/{model}.json", part_model(skin, part, slim))
+                          write_json(f"assets/eigenenpcs/items/npc_skins/{skin}/{part}.json",
+                                     {"model": {"type": "minecraft:model", "model": f"eigenenpcs:{model}"}})
+                      print(f"Skin packed: {name} ({'slim' if slim else 'classic'})")
+          
+          if __name__ == "__main__":
+              if len(sys.argv) < 3:
+                  raise SystemExit("Usage: build-emote-pack.py output.zip JavaName [JavaName ...]")
+              build(sys.argv[1], sys.argv[2:])
+          PYTHON
+          python build-emote-pack.py EigeneNpcs-Emotes.zip Notch SandbroSandro
+          unzip -t EigeneNpcs-Emotes.zip
+          sha1sum EigeneNpcs-Emotes.zip
+          if gh release view eigenenpcs-emotes-v1.9.0 >/dev/null 2>&1; then
+            exit 0
+          fi
+          gh release create eigenenpcs-emotes-v1.9.0 EigeneNpcs-Emotes.zip --target "$GITHUB_SHA" --title "EigeneNpcs Emotes 1.9.0" --notes "Java skin models for the Sandro and EierMann NPCs." --latest=false
